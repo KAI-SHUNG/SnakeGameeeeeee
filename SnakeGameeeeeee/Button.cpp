@@ -1,6 +1,5 @@
 #include "Button.h"
 #define UNIT 10
-#include <iostream>
 Button::Button(IMAGE* img, IMAGE* img_pressed, double x_in, double y_in)
 	:Img(img), Img_pressed(img_pressed), x(x_in), y(y_in), isOn(0),isPressed(0), isClicked(0)
 {
@@ -11,7 +10,7 @@ Button::Button(IMAGE* img, IMAGE* img_pressed, double x_in, double y_in)
 	textFont.lfWeight = FW_REGULAR;
 	textFont.lfQuality = ANTIALIASED_QUALITY;
 	_tcscpy_s(textFont.lfFaceName, "ROG Fonts");
-	setbkmode(TRANSPARENT);
+	//setbkmode(TRANSPARENT);
 }
 void Button::display(TCHAR text[])
 {
@@ -22,8 +21,8 @@ void Button::display(TCHAR text[])
 }
 void Button::check(ExMessage* msg)
 {
-	if (msg->x >= (x * UNIT - width / 2.0) * 2.5 && msg->x <= (x * UNIT + width / 2.0) * 2.5  &&
-		msg->y >= (y * UNIT - height / 2.0) * 2.5 && msg->y <= (y * UNIT + height / 2.0) * 2.5 )
+	if (msg->x >= (x * UNIT - width / 2.0) * RATIO && msg->x <= (x * UNIT + width / 2.0) * RATIO  &&
+		msg->y >= (y * UNIT - height / 2.0) * RATIO && msg->y <= (y * UNIT + height / 2.0) * RATIO )
 	{
 		isOn = true;
 		if (msg->message == WM_LBUTTONDOWN)

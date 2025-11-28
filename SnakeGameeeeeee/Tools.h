@@ -37,6 +37,6 @@ inline void putimage_alpha_c(double x, double y, IMAGE* img)
 
 enum class SceneState { MENU, GAME, RANK, LEVEL, SOUND, EXIT };
 enum class MenuState { PLAY, LEVEL, RANK, EXIT, COUNTER };
-enum class LevelState { EASY, NORMAL, HARD, HELL, COUNTER };
+enum class LevelState { EASY, NORM, HARD, HELL, COUNTER };
 enum class OverState { AGAIN, BACK, COUNTER };
 #endif // !Struct_H

@@ -72,15 +72,17 @@ class道具（加速减速，闪现，技能键，护盾……
 #define TEXTCOLOR 0x003366	//字体颜色
 
 #define TICK_EASY 250		//简单模式帧时长250ms
-#define TICK_NORMAL 160		//普通模式帧时长160ms
+#define TICK_NORM 160		//普通模式帧时长160ms
 #define TICK_HARD 100		//困难模式帧时长100ms
 #define TICK_HELL 85		//地狱模式帧时长85ms
 
 #define POINT_APPLE 1		//苹果分值
 #define POINT_GOLDAPPLE 26	//金苹果分值
 
-IMAGE titleImg, button, buttonPressed;
-IMAGE lbutton, lbuttonPressed, rbutton, rbuttonPressed;
+IMAGE titleImg;
+IMAGE button, button_pressed;
+IMAGE lbutton, lbutton_pressed, rbutton, rbutton_pressed;
+IMAGE back, back_pressed, sbutton, sbutton_pressed;
 IMAGE soundOn, soundOff;
 IMAGE appleImg, goldappleImg;
 IMAGE pauseImg, barImg, wallImg, tempImg;
@@ -163,7 +165,7 @@ int main()
 		case(SceneState::EXIT):
 			return 0;
 		}
-		Sleep(TICK_NORMAL);//很关键，留下缓冲时间
+		Sleep(TICK_NORM);//很关键，留下缓冲时间
 	}
 }
 
@@ -173,11 +175,15 @@ int loadImage()
 	if (0
 		+ loadimage(&titleImg, _T("./Resource/Images/title.png"))
 		+ loadimage(&button, _T("./Resource/Images/button.png"))
-		+ loadimage(&buttonPressed, _T("./Resource/Images/button_pressed.png"))
+		+ loadimage(&button_pressed, _T("./Resource/Images/button_pressed.png"))
 		+ loadimage(&lbutton, _T("./Resource/Images/button_left.png"))
-		+ loadimage(&lbuttonPressed, _T("./Resource/Images/button_left_pressed.png"))
+		+ loadimage(&lbutton_pressed, _T("./Resource/Images/button_left_pressed.png"))
 		+ loadimage(&rbutton, _T("./Resource/Images/button_right.png"))
-		+ loadimage(&rbuttonPressed, _T("./Resource/Images/button_right_pressed.png"))
+		+ loadimage(&rbutton_pressed, _T("./Resource/Images/button_right_pressed.png"))
+		+ loadimage(&back, _T("./Resource/Images/back.png"))
+		+ loadimage(&back_pressed, _T("./Resource/Images/back_pressed.png"))
+		+ loadimage(&sbutton, _T("./Resource/Images/sbutton.png"))
+		+ loadimage(&sbutton_pressed, _T("./Resource/Images/sbutton_pressed.png"))
 		+ loadimage(&soundOn, _T("./Resource/Images/sound_on.png"))
 		+ loadimage(&soundOff, _T("./Resource/Images/sound_off.png"))
 		+ loadimage(&appleImg, _T("./Resource/Images/apple.png"))
@@ -245,18 +251,17 @@ void Menu()
 	TCHAR signature[] = "By ZKaishung.";
 
 	MenuState menu_state = MenuState::PLAY;
-
 	TCHAR text_play[] = "PLAY";
-	Button btn_menu_play(&button, &buttonPressed, MENUX / 2 - 7, MENUY / 2 + 0.5);
+	Button btn_menu_play(&button, &button_pressed, MENUX / 2 - 7, MENUY / 2 + 0.5);
 	TCHAR text_level[] = "LEVEL";
-	Button btn_menu_level(&button, &buttonPressed, MENUX / 2 - 6.1, MENUY / 2 + 2.8);
+	Button btn_menu_level(&button, &button_pressed, MENUX / 2 - 6.1, MENUY / 2 + 2.8);
 	TCHAR text_rank[] = "RANK";
-	Button btn_menu_rank(&button, &buttonPressed, MENUX / 2 - 4.5, MENUY / 2 + 5.1);
+	Button btn_menu_rank(&button, &button_pressed, MENUX / 2 - 4.5, MENUY / 2 + 5.1);
 	TCHAR text_exit[] = "EXIT";
-	Button btn_menu_exit(&button, &buttonPressed, MENUX / 2 -1.8, MENUY / 2 + 7.4);
-	//Button btn_menu_exit(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 7);
-	//Button btn_menu_play(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 2);
-	//Button btn_menu_level(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 4.5);
+	Button btn_menu_exit(&button, &button_pressed, MENUX / 2 -1.8, MENUY / 2 + 7.4);
+	//Button btn_menu_exit(&button, &button_pressed, MENUX / 2, MENUY / 2 + 7);
+	//Button btn_menu_play(&button, &button_pressed, MENUX / 2, MENUY / 2 + 2);
+	//Button btn_menu_level(&button, &button_pressed, MENUX / 2, MENUY / 2 + 4.5);
 
 	while (true)
 	{
@@ -310,7 +315,7 @@ void Menu()
 		title_dislay();
 		EndBatchDraw();
 		flushmessage();
-		Sleep(TICK_NORMAL);
+		Sleep(TICK_NORM);
 	}
 }
 void title_dislay()
@@ -331,14 +336,16 @@ void setfont_menu()
 void Level(LevelState& out_level_state)
 {
 	//Initialize
+	TCHAR nulltchar[] = "";
+	Button btn_esc(&back, &back_pressed, 1, 1);
 	TCHAR text_easy[] = "EASY";
-	Button btn_level_easy(&button, &buttonPressed, MENUX / 2, MENUY / 2 - 4.5);
+	Button btn_level_easy(&button, &button_pressed, MENUX / 2, MENUY / 2 - 4.5);
 	TCHAR text_norm[] = "NORM";
-	Button btn_level_norm(&button, &buttonPressed, MENUX / 2, MENUY / 2 - 1.5);
+	Button btn_level_norm(&button, &button_pressed, MENUX / 2, MENUY / 2 - 1.5);
 	TCHAR text_hard[] = "HARD";
-	Button btn_level_hard(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 1.5);
+	Button btn_level_hard(&button, &button_pressed, MENUX / 2, MENUY / 2 + 1.5);
 	TCHAR text_hell[] = "HELL";
-	Button btn_level_hell(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 4.5);
+	Button btn_level_hell(&button, &button_pressed, MENUX / 2, MENUY / 2 + 4.5);
 
 	LevelState level_state = out_level_state;
 	while (true)
@@ -349,12 +356,13 @@ void Level(LevelState& out_level_state)
 		ExMessage msg;
 		peekmessage(&msg);
 		//Mouse event
+		btn_esc.check(&msg);
 		btn_level_easy.check(&msg);
 		btn_level_norm.check(&msg);
 		btn_level_hard.check(&msg);
 		btn_level_hell.check(&msg);
 		if (btn_level_easy.isPressed) { level_state = LevelState::EASY; }
-		if (btn_level_norm.isPressed) { level_state = LevelState::NORMAL; }
+		if (btn_level_norm.isPressed) { level_state = LevelState::NORM; }
 		if (btn_level_hard.isPressed) { level_state = LevelState::HARD; }
 		if (btn_level_hell.isPressed) { level_state = LevelState::HELL; }
 		//Keyboard event
@@ -362,14 +370,15 @@ void Level(LevelState& out_level_state)
 		keyboard.level(level_state);
 		if (keyboard.enter()) {
 			switch (level_state) {
-			case(LevelState::EASY):		btn_level_easy.isClicked = true; break;
-			case(LevelState::NORMAL):	btn_level_norm.isClicked = true; break;
-			case(LevelState::HARD):		btn_level_hard.isClicked = true; break;
-			case(LevelState::HELL):		btn_level_hell.isClicked = true; break;
+			case(LevelState::EASY):btn_level_easy.isClicked = true; break;
+			case(LevelState::NORM):btn_level_norm.isClicked = true; break;
+			case(LevelState::HARD):btn_level_hard.isClicked = true; break;
+			case(LevelState::HELL):btn_level_hell.isClicked = true; break;
 			}
 		}
 		//Clicked
-		if (btn_level_easy.isClicked || btn_level_norm.isClicked ||
+		if (btn_esc.isClicked ||
+			btn_level_easy.isClicked || btn_level_norm.isClicked ||
 			btn_level_hard.isClicked || btn_level_hell.isClicked)
 		{
 			out_level_state = level_state;
@@ -377,28 +386,45 @@ void Level(LevelState& out_level_state)
 			return;
 		}
 		switch (level_state) {
-		case(LevelState::EASY):		btn_level_easy.isPressed = true; btn_level_easy.isOn = true; break;
-		case(LevelState::NORMAL):	btn_level_norm.isPressed = true; btn_level_norm.isOn = true; break;
-		case(LevelState::HARD):		btn_level_hard.isPressed = true; btn_level_hard.isOn = true; break;
-		case(LevelState::HELL):		btn_level_hell.isPressed = true; btn_level_hell.isOn = true; break;
+		case(LevelState::EASY):btn_level_easy.isPressed = true; btn_level_easy.isOn = true; break;
+		case(LevelState::NORM):btn_level_norm.isPressed = true; btn_level_norm.isOn = true; break;
+		case(LevelState::HARD):btn_level_hard.isPressed = true; btn_level_hard.isOn = true; break;
+		case(LevelState::HELL):btn_level_hell.isPressed = true; btn_level_hell.isOn = true; break;
 		}//如果没有上述switch语句，按键只受鼠标位置影响，等于可以砍掉键盘，纯鼠标
 		//Image		
 		//title
 		title_dislay();
 		//button
+		btn_esc.display(nulltchar);
 		btn_level_easy.display(text_easy);
 		btn_level_norm.display(text_norm);
 		btn_level_hard.display(text_hard);
 		btn_level_hell.display(text_hell);
 		EndBatchDraw();
 		flushmessage();
-		Sleep(TICK_NORMAL);
+		Sleep(TICK_NORM);
 	}
 }
 
 void Rank()
 {
-
+	TCHAR nulltchar[] = "";
+	Button btn_esc(&back, &back_pressed, 1, 1);
+	while (true)
+	{
+		//Get Mouse event
+		ExMessage msg;
+		peekmessage(&msg);
+		//Mouse event
+		btn_esc.check(&msg);
+		if (btn_esc.isClicked || keyboard.escape()) 
+		{
+			scene_state = SceneState::MENU;
+			return;
+		}
+		btn_esc.display(nulltchar);
+		Sleep(TICK_NORM);
+	}
 }
 
 
@@ -417,7 +443,6 @@ int Game(LevelState level_state)
 	setlinecolor(LINECOLOR);
 	setlinestyle(PS_DASH);
 	//Init font
-	settextcolor(TEXTCOLOR);
 	setfont_game();
 	setfont_score();
 	TCHAR textScore[] = _T("Score:");
@@ -429,12 +454,12 @@ int Game(LevelState level_state)
 	Snake snake(GAMEX, GAMEY);
 
 	int score = 0;
-	int tick = TICK_HARD;//未来难度选择
+	int tick = TICK_HARD;
 	clock_t goldapple_start = 0;
 	switch (level_state)
 	{
 	case(LevelState::EASY):tick = TICK_EASY; break;
-	case(LevelState::NORMAL):tick = TICK_NORMAL; break;
+	case(LevelState::NORM):tick = TICK_NORM; break;
 	case(LevelState::HARD):tick = TICK_HARD; break;
 	case(LevelState::HELL):tick = TICK_HELL; break;
 	default:break;
@@ -533,6 +558,7 @@ int Game(LevelState level_state)
 		cleardevice(); 
 		fillrectangle(0, 0, GAMEX * UNIT, BOARD * UNIT);//board
 		//text
+		settextcolor(TEXTCOLOR);
 		settextstyle(&textFont_game);
 		outtextxy(0, 0, textScore);
 		//score
@@ -601,9 +627,9 @@ void Gameover()
 	OverState over_state = OverState::AGAIN;
 
 	TCHAR text_again[] = "AGAIN";
-	Button btn_over_again(&button, &buttonPressed, GAMEX / 2, 10);
+	Button btn_over_again(&button, &button_pressed, GAMEX / 2, 10);
 	TCHAR text_back[] = "BACK";
-	Button btn_over_back(&button, &buttonPressed, GAMEX / 2, 13);
+	Button btn_over_back(&button, &button_pressed, GAMEX / 2, 13);
 
 	while (true)
 	{
@@ -640,6 +666,6 @@ void Gameover()
 		btn_over_back.display(text_back);
 		EndBatchDraw();
 		flushmessage();
-		Sleep(TICK_NORMAL);
+		Sleep(TICK_NORM);
 	}
 }
