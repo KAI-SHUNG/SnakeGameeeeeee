@@ -35,8 +35,8 @@ inline void putimage_alpha_c(double x, double y, IMAGE* img)
 		GetImageHDC(img), 0, 0, w, h, { AC_SRC_OVER, 0, 255, AC_SRC_ALPHA });
 }
 
-enum class SceneState { MENU, GAME, GAMEOVER, LEVEL, SOUND, EXIT };
-enum class MenuState { PLAY, LEVEL, EXIT, COUNTER };
+enum class SceneState { MENU, GAME, RANK, LEVEL, SOUND, EXIT };
+enum class MenuState { PLAY, LEVEL, RANK, EXIT, COUNTER };
 enum class LevelState { EASY, NORMAL, HARD, HELL, COUNTER };
 enum class OverState { AGAIN, BACK, COUNTER };
 #endif // !Struct_H

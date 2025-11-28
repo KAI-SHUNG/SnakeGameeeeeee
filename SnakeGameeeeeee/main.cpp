@@ -97,29 +97,26 @@ SnakeImg bodyS(nullptr, &sTurnUL, &sBodyWS, &sTurnUR);
 SnakeImg bodyD(&sTurnUL, nullptr, &sTurnDL, &sBodyAD);
 SnakeImg tail(&sTailW, &sTailA, &sTailS, &sTailD);
 
-void init(int x, int y);
 int loadImage();
 int loadFont();
 int resourceCheck();
+void init(int x, int y);
 
 void Menu();
-void title_dislay()
-{
-	double deltaY = clock() / 300 % 10;//?
-	deltaY < 5 ? deltaY = deltaY - 2.5 : deltaY = 7.5 - deltaY;
-	putimage_alpha_c(MENUX / 2, 6 + deltaY / UNIT, &titleImg);
-}
+void title_dislay();
 void setfont_menu();
 
 void Level(LevelState&);
 
+void Rank();
+
 void Sound();
 
 int Game(LevelState);
-void setfont_game();
-void setfont_score();
 void snake_display(const std::vector<Coordinate>);
 void bar_display(int t);
+void setfont_game();
+void setfont_score();
 
 void Gameover();
 
@@ -136,7 +133,7 @@ int main()
 		return 1;
 	}
 	LevelState level_state = LevelState::HARD;
-
+	init(MENUX, MENUY);
 	while (true)
 	{
 		int score = 0;//未来排行榜
@@ -149,10 +146,19 @@ int main()
 			Level(level_state);
 			break;
 		case(SceneState::GAME):
-			score = Game(level_state);
+			init(GAMEX, GAMEY + BOARD);
+			while(scene_state == SceneState::GAME)
+			{
+				score = Game(level_state);
+				if(score == -1)
+				{
+					break;
+				}
+				Gameover();
+			}
+			init(MENUX, MENUY);
 			break;
-		case(SceneState::GAMEOVER):
-			Gameover();
+		case(SceneState::RANK):
 			break;
 		case(SceneState::EXIT):
 			return 0;
@@ -234,7 +240,6 @@ void init(int x, int y)
 void Menu()
 {
 	//Initialize
-	init(MENUX, MENUY);
 	music.menu();
 	setfont_menu();
 	TCHAR signature[] = "By ZKaishung.";
@@ -242,14 +247,16 @@ void Menu()
 	MenuState menu_state = MenuState::PLAY;
 
 	TCHAR text_play[] = "PLAY";
-	Button btn_menu_play(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 2);
-	//Button btn_menu_play(&button, &buttonPressed, MENUX / 2 - 6, MENUY / 2 + 1);
+	Button btn_menu_play(&button, &buttonPressed, MENUX / 2 - 7, MENUY / 2 + 0.5);
 	TCHAR text_level[] = "LEVEL";
-	Button btn_menu_level(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 4.5);
-	//Button btn_menu_level(&button, &buttonPressed, MENUX / 2 - 6, MENUY / 2 + 3.5);
+	Button btn_menu_level(&button, &buttonPressed, MENUX / 2 - 6.1, MENUY / 2 + 2.8);
+	TCHAR text_rank[] = "RANK";
+	Button btn_menu_rank(&button, &buttonPressed, MENUX / 2 - 4.5, MENUY / 2 + 5.1);
 	TCHAR text_exit[] = "EXIT";
-	Button btn_menu_exit(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 7);
-	//Button btn_menu_exit(&button, &buttonPressed, MENUX / 2 - 6, MENUY / 2 + 6);
+	Button btn_menu_exit(&button, &buttonPressed, MENUX / 2 -1.8, MENUY / 2 + 7.4);
+	//Button btn_menu_exit(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 7);
+	//Button btn_menu_play(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 2);
+	//Button btn_menu_level(&button, &buttonPressed, MENUX / 2, MENUY / 2 + 4.5);
 
 	while (true)
 	{
@@ -261,9 +268,11 @@ void Menu()
 		//Mouse event
 		btn_menu_play.check(&msg);
 		btn_menu_level.check(&msg);
+		btn_menu_rank.check(&msg);
 		btn_menu_exit.check(&msg);
 		if (btn_menu_play.isPressed) { menu_state = MenuState::PLAY; }
 		if (btn_menu_level.isPressed) { menu_state = MenuState::LEVEL; }
+		if (btn_menu_rank.isPressed) { menu_state = MenuState::RANK; }
 		if (btn_menu_exit.isPressed) { menu_state = MenuState::EXIT; }
 		//Keyboard event
 		if (menu_state == MenuState::EXIT && keyboard.escape()) { btn_menu_exit.isClicked = true; }
@@ -272,16 +281,19 @@ void Menu()
 			switch (menu_state) {
 			case(MenuState::PLAY):btn_menu_play.isClicked = true; break;
 			case(MenuState::LEVEL):btn_menu_level.isClicked = true; break;
+			case(MenuState::RANK):btn_menu_rank.isClicked = true; break;
 			case(MenuState::EXIT):btn_menu_exit.isClicked = true; break;
 			}
 		}
 		//Clicked
 		if (btn_menu_play.isClicked) { scene_state = SceneState::GAME; return; }
 		if (btn_menu_level.isClicked) { scene_state = SceneState::LEVEL; return; }
+		if (btn_menu_rank.isClicked) { scene_state = SceneState::RANK; return; }
 		if (btn_menu_exit.isClicked) { scene_state = SceneState::EXIT; return; }
 		switch (menu_state) {
 		case(MenuState::PLAY):btn_menu_play.isPressed = true; btn_menu_play.isOn = true; break;
 		case(MenuState::LEVEL):btn_menu_level.isPressed = true; btn_menu_level.isOn = true; break;
+		case(MenuState::RANK):btn_menu_rank.isPressed = true; btn_menu_rank.isOn = true; break;
 		case(MenuState::EXIT):btn_menu_exit.isPressed = true; btn_menu_exit.isOn = true; break;
 		}//如果没有上述switch语句，按键只受鼠标位置影响，等于可以砍掉键盘，纯鼠标
 		//Image
@@ -292,6 +304,7 @@ void Menu()
 		//button
 		btn_menu_play.display(text_play);
 		btn_menu_level.display(text_level);
+		btn_menu_rank.display(text_rank);
 		btn_menu_exit.display(text_exit);
 		//title
 		title_dislay();
@@ -299,6 +312,12 @@ void Menu()
 		flushmessage();
 		Sleep(TICK_NORMAL);
 	}
+}
+void title_dislay()
+{
+	double deltaY = clock() / 300 % 10;//?
+	deltaY < 5 ? deltaY = deltaY - 2.5 : deltaY = 7.5 - deltaY;
+	putimage_alpha_c(MENUX / 2, 6 + deltaY / UNIT, &titleImg);
 }
 void setfont_menu()
 {
@@ -311,8 +330,7 @@ void setfont_menu()
 
 void Level(LevelState& out_level_state)
 {
-	init(MENUX, MENUY);
-
+	//Initialize
 	TCHAR text_easy[] = "EASY";
 	Button btn_level_easy(&button, &buttonPressed, MENUX / 2, MENUY / 2 - 4.5);
 	TCHAR text_norm[] = "NORM";
@@ -378,6 +396,11 @@ void Level(LevelState& out_level_state)
 	}
 }
 
+void Rank()
+{
+
+}
+
 
 void Sound()
 {
@@ -389,7 +412,6 @@ void Sound()
 int Game(LevelState level_state)
 {
 	//Initialize
-	init(GAMEX, GAMEY + BOARD);	
 	//Init board
 	setfillcolor(BOARDCOLOR);
 	setlinecolor(LINECOLOR);
@@ -408,7 +430,7 @@ int Game(LevelState level_state)
 
 	int score = 0;
 	int tick = TICK_HARD;//未来难度选择
-	int goldapple_start = 0;
+	clock_t goldapple_start = 0;
 	switch (level_state)
 	{
 	case(LevelState::EASY):tick = TICK_EASY; break;
@@ -420,7 +442,7 @@ int Game(LevelState level_state)
 	while (true)
 	{
 		//Frametime Control
-		int frame_start = clock();
+		clock_t frame_start = clock();
 		//Pause && Exit
 		if (keyboard.space() || keyboard.escape())
 		{
@@ -462,7 +484,7 @@ int Game(LevelState level_state)
 			getimage(&tempImg, 0, 0, GAMEX * UNIT, (BOARD + GAMEY) * UNIT);
 			music.death();
 			music.gameStop();
-			scene_state = SceneState::GAMEOVER;
+			//scene_state = SceneState::GAMEOVER;
 			return score;
 		}
 		//Goldapple Timeout Check
@@ -528,26 +550,10 @@ int Game(LevelState level_state)
 		EndBatchDraw();
 		flushmessage();
 		//Frametime Control
-		int frame_time = clock() - frame_start;
+		clock_t frame_time = clock() - frame_start;
 		if (tick - frame_time > 0)
 			Sleep(tick - frame_time);
 	}
-}
-
-
-void setfont_game()
-{
-	textFont_game.lfHeight = 24;
-	textFont_game.lfWeight = FW_BOLD;
-	textFont_game.lfQuality = PROOF_QUALITY;
-	_tcscpy_s(textFont_game.lfFaceName, _T("Courier New"));
-}
-void setfont_score()
-{
-	scoreFont.lfHeight = 25;
-	scoreFont.lfWeight = FW_BOLD;
-	scoreFont.lfQuality = PROOF_QUALITY;
-	_tcscpy_s(scoreFont.lfFaceName, _T("ROG Fonts"));
 }
 void snake_display(const std::vector<Coordinate> coord)
 {
@@ -573,6 +579,20 @@ void bar_display(int t)
 	int h = barImg.getheight();
 	AlphaBlend(GetImageHDC(NULL), (GAMEX * UNIT - w) / 2, BOARD * UNIT, w * (TIME_TOTAL - t) / TIME_TOTAL, h,
 		GetImageHDC(&barImg), 0, 0, w * (TIME_TOTAL - t) / TIME_TOTAL, h, { AC_SRC_OVER,0,255,AC_SRC_ALPHA });
+}
+void setfont_game()
+{
+	textFont_game.lfHeight = 24;
+	textFont_game.lfWeight = FW_BOLD;
+	textFont_game.lfQuality = PROOF_QUALITY;
+	_tcscpy_s(textFont_game.lfFaceName, _T("Courier New"));
+}
+void setfont_score()
+{
+	scoreFont.lfHeight = 25;
+	scoreFont.lfWeight = FW_BOLD;
+	scoreFont.lfQuality = PROOF_QUALITY;
+	_tcscpy_s(scoreFont.lfFaceName, _T("ROG Fonts"));
 }
 
 
